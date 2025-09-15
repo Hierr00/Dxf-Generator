@@ -1,0 +1,58 @@
+# =============================================================================
+# DOCKER COMPOSE - DXF GENERATOR DEVELOPMENT
+# Configuración para desarrollo local con Docker
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # Servicio principal de la API
+  dxf-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dxf-generator-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - PORT=8000
+    env_file:
+      - .env
+    volumes:
+      # Mount para desarrollo (hot reload)
+      - ./src:/app/src
+      - ./tests:/app/tests
+    restart: unless-stopped
+    networks:
+      - dxf-network
+
+  # Redis para cache (opcional)
+  redis:
+    image: redis:7-alpine
+    container_name: dxf-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - dxf-network
+
+networks:
+  dxf-network:
+    driver: bridge
+
+volumes:
+  redis_data:
+
+# =============================================================================
+# COMANDOS ÚTILES:
+#
+# Iniciar: docker-compose up -d
+# Ver logs: docker-compose logs -f dxf-generator
+# Parar: docker-compose down
+# Rebuild: docker-compose up --build
+#
+# =============================================================================

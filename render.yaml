@@ -1,0 +1,88 @@
+# =============================================================================
+# RENDER.COM DEPLOYMENT CONFIGURATION
+# DXF Generator API - Generador Inteligente de archivos DXF
+# =============================================================================
+
+services:
+  - type: web
+    name: dxf-generator-api
+    env: python
+    # Directorio raíz del proyecto
+    rootDir: ./BACKEND-VALIDATOR
+    # Versión de Python
+    runtime: python-3.11
+
+    # Comandos de construcción optimizados
+    buildCommand: |
+      echo "🔧 Installing dependencies..."
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+      echo "✅ Build completed successfully!"
+
+    # Comando de inicio con gunicorn para producción
+    startCommand: |
+      echo "🚀 Starting DXF Generator API..."
+      gunicorn src.main:app \
+        --workers 2 \
+        --worker-class uvicorn.workers.UvicornWorker \
+        --bind 0.0.0.0:$PORT \
+        --timeout 120 \
+        --keep-alive 2 \
+        --max-requests 1000 \
+        --max-requests-jitter 50
+
+    # Variables de entorno para producción
+    envVars:
+      # =================
+      # CONFIGURACIÓN GENERAL
+      # =================
+      - key: DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: "INFO"
+
+      # =================
+      # OPENAI (REQUERIDA)
+      # =================
+      # IMPORTANTE: Configurar en Render Dashboard
+      - key: OPENAI_API_KEY
+        sync: false  # Se configura manualmente en Render
+      - key: OPENAI_MODEL
+        value: "gpt-4o"
+
+      # =================
+      # SUPABASE (PRECONFIGURADA)
+      # =================
+      - key: SUPABASE_URL
+        value: "https://lqvklucwcvjqvphqdodj.supabase.co"
+      - key: SUPABASE_SERVICE_KEY
+        value: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxdmtsdWN3Y3ZqcXZwaHFkb2RqIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1NjEyNDM0NSwiZXhwIjoyMDcxNzAwMzQ1fQ.oxAn6whAJgligWjbV6g0KRWvnZIj2akGn3n545ijgJE"
+      - key: SUPABASE_ANON_KEY
+        value: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxdmtsdWN3Y3ZqcXZwaHFkb2RqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYxMjQzNDUsImV4cCI6MjA3MTcwMDM0NX0.oFIErJveyJ84YibHGcl6CIhwrpIwDnKF48r7T7D52Vw"
+      - key: SUPABASE_BUCKET
+        value: "dxf-files"
+
+      # =================
+      # LÍMITES Y CONFIGURACIÓN
+      # =================
+      - key: MAX_DIMENSION_MM
+        value: "3000"
+      - key: MIN_DIMENSION_MM
+        value: "5"
+      - key: DEFAULT_DIMENSION_MM
+        value: "100"
+      - key: TEMP_FILE_LIFETIME_HOURS
+        value: "1"
+      - key: MAX_CONCURRENT_GENERATIONS
+        value: "10"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "30"
+
+# =============================================================================
+# DEPLOYMENT NOTES:
+# 1. Configurar OPENAI_API_KEY en Render Dashboard > Environment
+# 2. El proyecto se desplegará desde /BACKEND-VALIDATOR
+# 3. Supabase está preconfigurado y funcionando
+# 4. La API estará disponible en: https://your-app.onrender.com
+# 5. Documentación automática en: /docs y /redoc
+# ============================================================================= 
