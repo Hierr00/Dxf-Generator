@@ -80,7 +80,7 @@ El repositorio **BACKEND-VALIDATOR** ha sido transformado completamente de un si
 ### **Variables de Entorno**
 ```bash
 # OpenAI (opcional pero recomendado)
-OPENAI_API_KEY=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
+OPENAI_API_KEY=your-openai-api-key-here
 
 # Sistema
 DEBUG=false
